@@ -51,6 +51,8 @@ changer(r, j).
 changer(j, r).
 
 
+%===============================================================
+% -------PARTIE IA-------------------------------------------
 
 % +Plateau, -Coup, +Joueur : choisit au hasard parmi les cases libres
 % findall très utile pour trouver tous les coups.
@@ -67,12 +69,28 @@ append([L1h|L1t], L2, [ConcatL1L2h|ConcatL1L2t]) :- not([L1h|L1t] = []), L1h = C
 inv([], []).
 inv([L1h|L1t], L2) :- dernier(LastElem, L2), LastElem = L1h, append(FirstPart, [LastElem], L2), inv(L1t, FirstPart).
 
-ia(Plateau, Coup, _Joueur) :-
- 	inv(Plateau, InvPlateau),
-  length(LastLine, 7),
-  append(LastLine, _, InvPlateau),
-  findall(I, (nth0(I, LastLine, Variable), var(Variable)), Libres),
+%ia(Plateau, Coup, _Joueur) :-
+% 	inv(Plateau, InvPlateau),
+%  length(LastLine, 7),
+%  append(LastLine, _, InvPlateau),
+%  findall(I, (nth0(I, LastLine, Variable), var(Variable)), Libres),
+%  random_member(Coup, Libres).
+
+
+iaRandom(Coup, [H|PlateauTemp]) :-
+  largeur_plateau(L),
+  length([H|PlateauTemp], LP),
+  LP =\= L,
+  iaRandom(Coup, PlateauTemp).
+
+iaRandom(Coup, PlateauTemp) :-
+  largeur_plateau(L),
+  length(PlateauTemp, LP),
+  LP =:= L,
+  findall(I, (nth0(I, PlateauTemp, Variable), var(Variable)), Libres),
   random_member(Coup, Libres).
+
+
 %here, we want to change, Plateau with the seven last places.
 
 % Jouer un coup
@@ -102,8 +120,8 @@ jouer(Joueur) :-
     plateau(Plateau),
     affichePlateau,
     write('New turn for: '), writeln(Joueur),
-    ia(Plateau, Coup, Joueur),
-    %read(Coup),
+    %ia(Plateau, Coup, Joueur),
+    read(Coup),
     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
     appliquer(Plateau, NouveauPlateau),
     (   gagne(NouveauPlateau, Gagnant)
@@ -114,6 +132,18 @@ jouer(Joueur) :-
         jouer(NouveauJoueur)
     ).
 
+
+jouerIaRandom(Joueur) :-
+  plateau(Plateau),
+  affichePlateau,
+  write('New turn for: '), writeln(Joueur),
+  iaRandom(Coup, Plateau),
+  jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
+  appliquer(Plateau, NouveauPlateau),
+  changer(Joueur, NouveauJoueur),
+  jouerIaRandom(NouveauJoueur)
+  .
+
 % On lance le jeu
 go :-
     retractall(plateau(_)), % permet de relancer go plusieurs fois
@@ -122,7 +152,8 @@ go :-
     TaillePlateau is Largeur*Hauteur,
     length(L, TaillePlateau),           % tableau de 42 variables (6*7)
     assert(plateau(L)),
-    jouer(r).
+    %jouer(r).
+    jouerIaRandom(r).
 
 %-----------------------------tests----------------------------
 testAffichage :-
@@ -172,4 +203,28 @@ testJouer2 :-
   appliquer(P2, NouveauPlateau),
   affichePlateau
   .
+
+testIa :-
+  retractall(plateau(_)),
+  largeur_plateau(Largeur),
+  hauteur_plateau(Hauteur),
+  TaillePlateau is Largeur*Hauteur,
+  length(P, TaillePlateau),
+  assert(plateau(P)),
+  affichePlateau,
+  writeln('r joue par ia'),
+  iaRandom(Coup, P),
+  write('le coup joué est: '), writeln(Coup),
+  jouerCoup(P, Coup, NouveauPlateau, r),
+  appliquer(P, NouveauPlateau),
+  affichePlateau,
+  writeln('j joue par ia'),
+  plateau(P1),
+  iaRandom(Coup, P1),
+  write('le coup joué est: '), writeln(Coup),
+  jouerCoup(P1, Coup, NouveauPlateau, j),
+  appliquer(P1, NouveauPlateau),
+  affichePlateau
+  .
+
 %read pour si on veut jouer
