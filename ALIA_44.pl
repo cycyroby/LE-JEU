@@ -8,22 +8,26 @@ recupereCase(Plateau, L, H, Valeur) :-
 
 % Pas d'argument, on va chercher le plateau en base. On pourrait le passer en argument.
 affichePlateau :-
+    write('+---------------+'),
+    nl,
     plateau(Plateau),
     afficheLignes(Plateau),
+    write('+---------------+'),
     nl.
 
 afficheLignes([]).
 afficheLignes([A,B,C,D, E, F, G|Plateau]) :-
     afficheLignes(Plateau),
+    write('| '),
     afficheCase(A), write(' '),
     afficheCase(B), write(' '),
     afficheCase(C), write(' '),
     afficheCase(D), write(' '),
     afficheCase(E), write(' '),
     afficheCase(F), write(' '),
-    afficheCase(G), nl.
+    afficheCase(G), write(' |'),nl.
 
-afficheCase(C) :- var(C), write('?').
+afficheCase(C) :- var(C), write(' ').
 afficheCase(C) :- nonvar(C), write(C).
 
 %%%%% les 8 manières de gagner (on peut faire autrment et lister tous les tableaux gagnants. C'est moins élégant et difficile pour un autre jeu plus complexe)
@@ -89,6 +93,23 @@ iaRandom(Coup, PlateauTemp) :-
   LP =:= L,
   findall(I, (nth0(I, PlateauTemp, Variable), var(Variable)), Libres),
   random_member(Coup, Libres).
+
+% ----------------------- autre ia random --------------------------
+victoireAssuree(Plateau, Joueur, 7, 0, CoupAJouer) :-
+  changer(Joueur, NouveauJoueur),
+  victoireAssuree(Plateau, NouveauJoueur, 0, 1, CoupAJouer).
+victoireAssuree(Plateau, Joueur, Coup, Passe, CoupAJouer) :-
+  jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
+  victoire(NouveauPlateau, Joueur),
+  CoupAJouer is Coup.
+victoireAssuree(Plateau, Joueur, Coup, Passe, CoupAJouer) :-
+  victoireAssuree(Plateau, Joueur, Coup+1, Passe, CoupAJouer).
+
+
+iaUnPeuRandom(Coup, PlateauTemp, Joueur) :-
+  victoireAssuree(PlateauTemp, Joueur, 0, 0, Coup).
+iaUnPeuRandom(Coup, PlateauTemp, Joueur) :-
+  iaRandom(Coup, PlateauTemp).
 
 
 %here, we want to change, Plateau with the seven last places.
@@ -220,11 +241,30 @@ testIa :-
   affichePlateau,
   writeln('j joue par ia'),
   plateau(P1),
-  iaRandom(Coup, P1),
-  write('le coup joué est: '), writeln(Coup),
-  jouerCoup(P1, Coup, NouveauPlateau, j),
+  iaRandom(Coup2, P1),
+  write('le coup joué est: '), writeln(Coup2),
+  jouerCoup(P1, Coup2, NouveauPlateau, j),
   appliquer(P1, NouveauPlateau),
   affichePlateau
   .
 
+  testIaUnPeuRandom :-
+    retractall(plateau(_)),
+    largeur_plateau(Largeur),
+    hauteur_plateau(Hauteur),
+    TaillePlateau is Largeur*Hauteur,
+    length(P, TaillePlateau),
+    assert(plateau(P)),
+    affichePlateau,
+    jouerCoup(P, 0, NouveauPlateau1, j),
+    jouerCoup(NouveauPlateau1, 0, NouveauPlateau2, j),
+    jouerCoup(NouveauPlateau2, 0, NouveauPlateau3, j),
+
+    writeln('r joue par ia'),
+    iaUnPeuRandom(Coup, NouveauPlateau3, r),
+    write('le coup joué est: '), writeln(Coup),
+    jouerCoup(NouveauPlateau3, Coup, NouveauPlateau4, r),
+    appliquer(NouveauPlateau4, NouveauPlateau),
+    affichePlateau
+  .
 %read pour si on veut jouer

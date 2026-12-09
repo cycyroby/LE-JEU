@@ -30,3 +30,13 @@
 %note : est un état
 graph(Root, Subgraph) :-.
 graph (Root, []).
+
+eval(Plateau, Score, Joueur) :-
+  victoire(Plateau, Joueur),
+  Score is 1000.
+eval(Plateau, Score, Joueur) :-
+  changer(Joueur, NouveauJoueur)
+  victoire(Plateau, NouveauJoueur),
+  Score is -1000.
+eval(Plateau, Score) :-
+  Score is 0.
