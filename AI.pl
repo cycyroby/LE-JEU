@@ -5,7 +5,7 @@
 %    if maximizingPlayer then
 %        value := −∞
 %        for each child of node do
-%            value := max(value, minimax(child, depth − 1, FALSE)) depht -1 pas besoin du coup
+%            value := max(value, minimax(child, depth − 1, FALSE))
 %    else (* minimizing player *)
 %        value := +∞
 %        for each child of node do
@@ -27,6 +27,7 @@
 %  childof(Child_L, Child_H,L,H). %childof pour déter si un noeud est le child d'un autre noeud.
 %minimax(Largeur, Hauteur, FALSE,)
 
+<<<<<<< HEAD
 %note : est un état
 graph(Root, Subgraph) :-.
 graph (Root, []).
@@ -40,3 +41,28 @@ eval(Plateau, Score, Joueur) :-
   Score is -1000.
 eval(Plateau, Score) :-
   Score is 0.
+=======
+%Cas où on est à la profondeur max.
+minimax(0,Noeud):- heuristique(Noeud).
+
+minimax(Profondeur, Noeud, Plateau):-
+  jouerCoup(Noeud, Plateau)
+  feuille(Noeud),
+  heuristique(Noeud).
+
+% cas où le joueur joue : heuristique négative. 
+minimax(Profondeur, Noeud):-
+  noeud(Noeud),
+  enfant(Noeud, Child),
+  max(heuristique(Noeud), minimax(Profondeur-1, Child).
+
+enfant(Noeud, Child) :- 
+   noeud(Noeud),
+   noeud(Child),
+   
+     
+feuille(Noeud) :-
+  noeud(Noeud),
+  not(enfant(Noeud,Child)).
+  
+>>>>>>> 6b5bb44c20801886336eb5fee5d2c5525250b72d
