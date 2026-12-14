@@ -70,8 +70,8 @@ decoupe_colonne_reel(I, [H1|T1], [_|T2], L3) :- I \== H1, J is I + 1, decoupe_co
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 test_victoire_diagonale_haut_gauche_bas_droit(L, J) :-
 	decoupe_colonne([3, 9, 15, 21], L, L1), gagne_liste(J, L1), !;
-	decoupe_colonne([4, 10, 18, 22, 28], L, L2), gagne_liste(J, L2), !;
-	decoupe_colonne([5, 11, 17, 23, 29 35], L, L3), gagne_liste(J, L3), !;
+	decoupe_colonne([4, 10, 16, 22, 28], L, L2), gagne_liste(J, L2), !;
+	decoupe_colonne([5, 11, 17, 23, 29, 35], L, L3), gagne_liste(J, L3), !;
 	decoupe_colonne([6, 12, 18, 24, 30, 36], L, L4), gagne_liste(J, L4), !;
 	decoupe_colonne([13, 19, 25, 31, 37], L, L5), gagne_liste(J, L5), !;
 	decoupe_colonne([20, 26, 32, 38], L, L6), gagne_liste(J, L6), !.
@@ -98,9 +98,9 @@ test_victoire_colonne(L, J) :-
 	decoupe_colonne([1, 8, 15, 22, 29, 36], L, L2), gagne_liste(J, L2), !;
 	decoupe_colonne([2, 9, 16, 23, 30, 37], L, L3), gagne_liste(J, L3), !;
 	decoupe_colonne([3, 10, 17, 24, 31, 38], L, L4), gagne_liste(J, L4), !;
-	decoupe_colonne([4, 11, 18, 25, 32, 29], L, L5), gagne_liste(J, L5), !;
+	decoupe_colonne([4, 11, 18, 25, 32, 39], L, L5), gagne_liste(J, L5), !;
 	decoupe_colonne([5, 12, 19, 26, 33, 40], L, L6), gagne_liste(J, L6), !;
-	decoupe_colonne([6, 13, 20, 27, 34, 41], L, L6), gagne_liste(J, L6), !.
+	decoupe_colonne([6, 13, 20, 27, 34, 41], L, L7), gagne_liste(J, L7), !.
 
 victoire(L, J) :-
 	test_victoire_ligne(L, J), !;
@@ -158,20 +158,22 @@ iaRandom(Coup, PlateauTemp) :-
   random_member(Coup, Libres).
 
 % ----------------------- autre ia random --------------------------
+victoireAssuree(Plateau, Joueur, Coup, _, Coup) :-
+    Coup < 7,
+    jouerCoup(Plateau, Coup, NP, Joueur),
+    victoire(NP, Joueur), !.
+victoireAssuree(Plateau, Joueur, Coup, Passe, CoupAJouer) :-
+    Coup < 7,
+    C1 is Coup+1,
+    victoireAssuree(Plateau, Joueur, C1, Passe, CoupAJouer).
 victoireAssuree(Plateau, Joueur, 7, 0, CoupAJouer) :-
-  changer(Joueur, NouveauJoueur),
-  victoireAssuree(Plateau, NouveauJoueur, 0, 1, CoupAJouer).
-victoireAssuree(Plateau, Joueur, Coup, Passe, CoupAJouer) :-
-  jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
-  victoire(NouveauPlateau, Joueur),
-  CoupAJouer is Coup.
-victoireAssuree(Plateau, Joueur, Coup, Passe, CoupAJouer) :-
-  victoireAssuree(Plateau, Joueur, Coup+1, Passe, CoupAJouer).
+    changer(Joueur, AutreJoueur),
+    victoireAssuree(Plateau, AutreJoueur, 0, 1, CoupAJouer).
 
 
 iaUnPeuRandom(Coup, PlateauTemp, Joueur) :-
   victoireAssuree(PlateauTemp, Joueur, 0, 0, Coup).
-iaUnPeuRandom(Coup, PlateauTemp, Joueur) :-
+iaUnPeuRandom(Coup, PlateauTemp, _) :-
   iaRandom(Coup, PlateauTemp).
 
 
@@ -182,16 +184,20 @@ iaUnPeuRandom(Coup, PlateauTemp, Joueur) :-
 % Construit une nouvelle liste (l'ancien plateau n'est pas modifié).
 % https://www.swi-prolog.org/pldoc/man?predicate=nth0/4 est très pratique !
 jouerCoup(Plateau, Coup, NouveauPlateau, Joueur) :-
-    nth0(Coup, Plateau, Case, Reste),          % on "récupère" la case et le reste
-    var(Case),                                 % elle doit être libre, mais si ia est bien codé c'est tjs le cas
-    nth0(Coup, NouveauPlateau, Joueur, Reste). % on crée le nouveau platau avec le coup à jouer et le reste
-jouerCoup(Plateau, Coup, NouveauPlateau, Joueur) :-
+    caseLibre(Plateau, Coup, Index),
+    nth0(Index, Plateau, _, Reste),
+    nth0(Index, NouveauPlateau, Joueur, Reste).
+
+% cherche la premiere case libre autre part pour plus facilement séparer les trucs
+caseLibre(Plateau, Index, Index) :-
+    nth0(Index, Plateau, Case),
+    var(Case), !. % j'ai rajouté le ! pour éviter que le programme aille checker la suite
+caseLibre(Plateau, Index, Resultat) :-
     largeur_plateau(L),
-    nth0(Coup, Plateau, Case, Reste),
-    nonvar(Case),
-    nth0(Coup, NouveauPlateau, Case, Reste),
-    NextCoup is Coup+L,
-    jouerCoup(Plateau, NextCoup, NouveauPlateau, Joueur).
+    hauteur_plateau(H),
+    Suivant is Index + L,
+    Suivant < L*H,
+    caseLibre(Plateau, Suivant, Resultat).
 
 % Mise à jour de la base de connaissance
 % +Plateau, +NouveauPlateau
@@ -311,23 +317,22 @@ testIa :-
   affichePlateau
   .
 
-  testIaUnPeuRandom :-
+testIaUnPeuRandom :-
     retractall(plateau(_)),
     largeur_plateau(Largeur),
     hauteur_plateau(Hauteur),
     TaillePlateau is Largeur*Hauteur,
     length(P, TaillePlateau),
     assert(plateau(P)),
+    jouerCoup(P, 0, P1, j),
+    jouerCoup(P1, 0, P2, j),
+    jouerCoup(P2, 0, P3, j),
+    appliquer(P, P3),
     affichePlateau,
-    jouerCoup(P, 0, NouveauPlateau1, j),
-    jouerCoup(NouveauPlateau1, 0, NouveauPlateau2, j),
-    jouerCoup(NouveauPlateau2, 0, NouveauPlateau3, j),
-
     writeln('r joue par ia'),
-    iaUnPeuRandom(Coup, NouveauPlateau3, r),
+    iaUnPeuRandom(Coup, P3, r),
     write('le coup joué est: '), writeln(Coup),
-    jouerCoup(NouveauPlateau3, Coup, NouveauPlateau4, r),
-    appliquer(NouveauPlateau4, NouveauPlateau),
-    affichePlateau
-  .
+    jouerCoup(P3, Coup, P4, r),
+    appliquer(P3, P4),
+    affichePlateau.
 %read pour si on veut jouer
