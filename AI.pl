@@ -16,8 +16,6 @@
 % - cout positif pour l'ia, cout négatif pour le joueur => pas besoin de IsMaximizingPlayer, seulement de la parité de la profondeur : impair=IA, pair=joueur
 
 %note : est un état
-graph(Root, Subgraph) :-.
-graph (Root, []).
 
 eval(Plateau, _, Score, Joueur) :-
   victoire(Plateau, Joueur),
@@ -62,37 +60,55 @@ eval2(Plateau, Coup, Score, Joueur) :-
   Score is -1000.
 eval2(Plateau, Coup, Score, Joueur) :-
   aCote(Plateau, Coup, Score, Joueur),
-  Score is 500.
+  Score is 5.
 eval2(Plateau, Coup, Score, Joueur) :-
   Score is 0.
 % -------------------------------------------------------------------
 
 % Cas où on est à la profondeur max. profondeur correspondait à la profondeur du graphev=> doit etre adapté i think
-% 
-minimax(0, CoutNoeud, PlateauTemp, Joueur):- 
+%
+% En fait on avait rien compris : le but de minimax est de donner un Score à un plateau théorique en fonction des coups joués,
+% Puis une autre fonnction doit jouer le coup correspondant au plateau qui a le meilleur score
+% Si pas clair, cf wikipedia negamax en fait c'est ca qu'on implémente mdr
+
+
+minimax(0, Score, PlateauTemp, Joueur):-
   heuristique(PlateauTemp, _, CoutNoeud, Joueur).
 
 % cas où le joueur joue : heuristique négative.
-minimax(Profondeur, CoutNoeud, PlateauTemp, Joueur):-
+minimax(Profondeur, Score, PlateauTemp, Joueur):-
+  %findall : retourne une liste de trucs qui marchent. On doit le garder
+  % permet d'assurer que profondeur est bien compris comme des maths (sinon, le comprend comme 2 prédicats a_b, cf un eu en dessous)
+  NProfondeur is Profondeur - 1;
+
+%syntaxe a-b : est une manière d'avoir 2 param (merci cyp)
+% parenthèses : bloc de code et ca devient légal
   findall(
-  Coup, 
-  jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur), 
-  CoupPossibles)
+    Nscore,
+    (
+      jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur),
+      changer(Joueur, NJoueur),
+      minimax(NProfondeur, Nscore, PlateauCoup, NJoueur)
+    ),
+    Scores),
 
-  
-  (jouerCoup(PlateauTemp, 0, Plateau0, Joueur),
-   minimax(Profondeur-1, CoutNoeud0, Plateau0, NJoueur));
-  (jouerCoup(PlateauTemp, 1, Plateau1, Joueur),
-   minimax(Profondeur-1, CoutNoeud1, Plateau1, NJoueur));
-  jouerCoup(PlateauTemp, 2, Plateau2, Joueur),
-  jouerCoup(PlateauTemp, 3, Plateau3, Joueur),
-  jouerCoup(PlateauTemp, 4, Plateau4, Joueur),
-  jouerCoup(PlateauTemp, 5, Plateau5, Joueur),
-  jouerCoup(PlateauTemp, 6, Plateau6, Joueur),
+  %une fois tous les scores possibles, je récupère les scores et les trie par croissant (sort existe tout fait tout bien)
+  % ensuite, la nouvelle fonction va utiliser le mm prédicat que la head de cette liste
 
-  jouerCoup(PlateauTemp, ValeurNoeud, Plateau);
-  changer(Joueur, NJoueur),
-  
+
+  %(jouerCoup(PlateauTemp, 0, Plateau0, Joueur),
+  % minimax(Profondeur-1, CoutNoeud0, Plateau0, NJoueur));
+  %(jouerCoup(PlateauTemp, 1, Plateau1, Joueur),
+  % minimax(Profondeur-1, CoutNoeud1, Plateau1, NJoueur));
+  %jouerCoup(PlateauTemp, 2, Plateau2, Joueur),
+  %jouerCoup(PlateauTemp, 3, Plateau3, Joueur),
+  %jouerCoup(PlateauTemp, 4, Plateau4, Joueur),
+  %jouerCoup(PlateauTemp, 5, Plateau5, Joueur),
+  %jouerCoup(PlateauTemp, 6, Plateau6, Joueur),
+
+%  jouerCoup(PlateauTemp, ValeurNoeud, Plateau),
+%  changer(Joueur, NJoueur),
+
   CoutNoeud is max(
     CoutNoeud0,
     Cout,
@@ -103,10 +119,10 @@ minimax(Profondeur, CoutNoeud, PlateauTemp, Joueur):-
     minimax(Profondeur-1, CoutNoeud6, Plateau6, NJoueur),
   ).
 
-minimax(Profondeur, ValeurNoeud, PlateauTemp, Joueur):-
+minimax(Profondeur, Score, PlateauTemp, Joueur):-
   heuristique(Noeud).
 
 
-In Prolog, findall/3 is a built-in predicate that collects all solutions to a goal into one list.
-It uses the form findall(Object, Goal, List), 
-  where List becomes the list of all Object values that satisfy Goal.
+%In Prolog, findall/3 is a built-in predicate that collects all solutions to a goal into one list.
+%It uses the form findall(Object, Goal, List),
+%where List becomes the list of all Object values that satisfy Goal.
