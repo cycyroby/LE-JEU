@@ -2,10 +2,24 @@
 largeur_plateau(7).
 hauteur_plateau(6).
 
+% 35 36 37 38 39 40 41
+% 28 29 30 31 32 33 34
+% 21 22 23 24 25 26 27
+% 14 15 16 17 18 19 20
+% 7  8  9  10 11 12 13
+% 0  1  2  3  4  5  6
+
 %récupérer la valeur d'une case dans le tableau 2D
 recupereCase(Plateau, L, H, Valeur) :-
-  nth0(H*largeur_plateau + L, Plateau, Valeur).
+  largeur_plateau(Lar),
+  nth0(H*Lar + L, Plateau, Valeur).
 
+affichePlateau(P) :-
+    write('+---------------+'),
+    nl,
+    afficheLignes(P),
+    write('+---------------+'),
+    nl.
 % Pas d'argument, on va chercher le plateau en base. On pourrait le passer en argument.
 affichePlateau :-
     write('+---------------+'),
@@ -85,7 +99,7 @@ test_victoire_diagonale_haut_droit_bas_gauche(L, J) :-
 	decoupe_colonne([14, 22, 30, 38], L, L6), gagne_liste(J, L6), !.
 
 
-test_victoire_ligne(L, J) :- 
+test_victoire_ligne(L, J) :-
 	decoupe_ligne(0, 7, L, L1), gagne_liste(J, L1), !;
 	decoupe_ligne(7, 7, L, L2), gagne_liste(J, L2), !;
 	decoupe_ligne(14, 7, L, L3), gagne_liste(J, L3), !;
@@ -93,7 +107,7 @@ test_victoire_ligne(L, J) :-
 	decoupe_ligne(28, 7, L, L5), gagne_liste(J, L5), !;
 	decoupe_ligne(35, 7, L, L6), gagne_liste(J, L6), !.
 
-test_victoire_colonne(L, J) :- 
+test_victoire_colonne(L, J) :-
 	decoupe_colonne([0, 7, 14, 21, 28, 35], L, L1), gagne_liste(J, L1), !;
 	decoupe_colonne([1, 8, 15, 22, 29, 36], L, L2), gagne_liste(J, L2), !;
 	decoupe_colonne([2, 9, 16, 23, 30, 37], L, L3), gagne_liste(J, L3), !;
@@ -206,22 +220,34 @@ appliquer(_Plateau, NouveauPlateau) :-
     assert(plateau(NouveauPlateau)).
 
 % Prédicat principal
+% jouer(Joueur) :-
+%     plateau(Plateau),
+%     affichePlateau,
+%     write('New turn for: '), writeln(Joueur),
+%     %ia(Plateau, Coup, Joueur),
+%     read(Coup),
+%     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
+%     appliquer(Plateau, NouveauPlateau),
+%     (   gagne(NouveauPlateau, Gagnant)
+%     ->  affichePlateau, write(Gagnant), writeln(' wins!')
+%     ;   egalite
+%     ->  affichePlateau, writeln('Egalité.')
+%     ;   changer(Joueur, NouveauJoueur),
+%         jouer(NouveauJoueur)
+%     ).
+
 jouer(Joueur) :-
     plateau(Plateau),
     affichePlateau,
     write('New turn for: '), writeln(Joueur),
-    %ia(Plateau, Coup, Joueur),
     read(Coup),
     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
     appliquer(Plateau, NouveauPlateau),
-    (   gagne(NouveauPlateau, Gagnant)
+    (   victoire(NouveauPlateau, Gagnant)
     ->  affichePlateau, write(Gagnant), writeln(' wins!')
-    ;   egalite
-    ->  affichePlateau, writeln('Egalité.')
     ;   changer(Joueur, NouveauJoueur),
         jouer(NouveauJoueur)
     ).
-
 
 jouerIaRandom(Joueur) :-
   plateau(Plateau),
@@ -242,8 +268,8 @@ go :-
     TaillePlateau is Largeur*Hauteur,
     length(L, TaillePlateau),           % tableau de 42 variables (6*7)
     assert(plateau(L)),
-    %jouer(r).
-    jouerIaRandom(r).
+    jouer(r).
+    %jouerIaRandom(r).
 
 %-----------------------------tests----------------------------
 testAffichage :-
@@ -336,3 +362,24 @@ testIaUnPeuRandom :-
     appliquer(P3, P4),
     affichePlateau.
 %read pour si on veut jouer
+
+
+testFindall(CoupPossibles) :-
+  retractall(plateau(_)),
+  largeur_plateau(Largeur),
+  hauteur_plateau(Hauteur),
+  TaillePlateau is Largeur*Hauteur,
+  length(P, TaillePlateau),
+  assert(plateau(P)),
+  jouerCoup(P, 0, P1, j),
+  jouerCoup(P1, 0, P2, j),
+  jouerCoup(P2, 0, P3, j),
+  jouerCoup(P3, 0, P4, j),
+  jouerCoup(P4, 0, P5, j),
+  jouerCoup(P5, 0, P6, j),
+  appliquer(P, P6),
+  affichePlateau,
+  findall(
+  Coup,
+  jouerCoup(P6, Coup, .........., _),
+  CoupPossibles).

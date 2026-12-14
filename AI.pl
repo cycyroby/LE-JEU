@@ -12,57 +12,101 @@
 %            value := min(value, minimax(child, depth − 1, TRUE))
 %    return value
 %
-% condition finale: on est en noeud terminal si depth = 0 (ou qu'on a une victoire?) et on doit retourner l'heuristique,
-% pour l'instant je retourne le Node mais c'est carrément pas bon je pense...
-% Je pense qu'il faut que je prenne la fonction qui trouve un noeud
-% minmax(Largeur,0,IsMaximizingPlayer, Value) :- heuristique?? => à déter parce que là je sais pas.
-% en fait heuristic c'est valueeee : la passer en prédicat?
-% faire une fonction max player et ou min??
-%minimax(Largeur,Hauteur,IsMaximizingPlayer, Value)
-%pb : comment gérer le prédicat Value ???
-%minimax(Largeur,Hauteur, TRUE, Value) :-
-%  max(Val
-%  minimax(Child_L, Child_H, )
-%  ),
-%  childof(Child_L, Child_H,L,H). %childof pour déter si un noeud est le child d'un autre noeud.
-%minimax(Largeur, Hauteur, FALSE,)
+% IA : but est de trouver le meilleur cout pour elle :
+% - cout positif pour l'ia, cout négatif pour le joueur => pas besoin de IsMaximizingPlayer, seulement de la parité de la profondeur : impair=IA, pair=joueur
 
-<<<<<<< HEAD
 %note : est un état
 graph(Root, Subgraph) :-.
 graph (Root, []).
 
-eval(Plateau, Score, Joueur) :-
+eval(Plateau, _, Score, Joueur) :-
   victoire(Plateau, Joueur),
   Score is 1000.
-eval(Plateau, Score, Joueur) :-
+eval(Plateau, _, Score, Joueur) :-
   changer(Joueur, NouveauJoueur)
   victoire(Plateau, NouveauJoueur),
   Score is -1000.
-eval(Plateau, Score) :-
+eval(Plateau, _, Score, Joueur) :-
   Score is 0.
-=======
-%Cas où on est à la profondeur max.
-minimax(0,Noeud):- heuristique(Noeud).
 
-minimax(Profondeur, Noeud, Plateau):-
-  jouerCoup(Noeud, Plateau)
-  feuille(Noeud),
+% -------------------------------------------------------------------
+aCote(Plateau, Coup, Score, Joueur) :-
+  % récupère la valeur du plateau à la case Index
+  largeur_plateau(L),
+  hauteur_plateau(H),
+  Index1 is Coup-1,
+  Index2 is Coup+1,
+  Index3 is Coup-L,
+  Index4 is Coup+L,
+  Index5 is Coup-1+L,
+  Index6 is Coup+1+L,
+  Index7 is Coup-1-L,
+  Index8 is Coup+1-L,
+  (
+  nth0(Index1, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index2, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index3, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index4, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index5, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index6, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index7, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index8, Plateau, Valeur), Valeur == Joueur;
+  ).
+% -------------------------------------------------------------------
+eval2(Plateau, Coup, Score, Joueur) :-
+  victoire(Plateau, Joueur),
+  Score is 1000.
+eval2(Plateau, Coup, Score, Joueur) :-
+  changer(Joueur, NouveauJoueur)
+  victoire(Plateau, NouveauJoueur),
+  Score is -1000.
+eval2(Plateau, Coup, Score, Joueur) :-
+  aCote(Plateau, Coup, Score, Joueur),
+  Score is 500.
+eval2(Plateau, Coup, Score, Joueur) :-
+  Score is 0.
+% -------------------------------------------------------------------
+
+% Cas où on est à la profondeur max. profondeur correspondait à la profondeur du graphev=> doit etre adapté i think
+% 
+minimax(0, CoutNoeud, PlateauTemp, Joueur):- 
+  heuristique(PlateauTemp, _, CoutNoeud, Joueur).
+
+% cas où le joueur joue : heuristique négative.
+minimax(Profondeur, CoutNoeud, PlateauTemp, Joueur):-
+  findall(
+  Coup, 
+  jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur), 
+  CoupPossibles)
+
+  
+  (jouerCoup(PlateauTemp, 0, Plateau0, Joueur),
+   minimax(Profondeur-1, CoutNoeud0, Plateau0, NJoueur));
+  (jouerCoup(PlateauTemp, 1, Plateau1, Joueur),
+   minimax(Profondeur-1, CoutNoeud1, Plateau1, NJoueur));
+  jouerCoup(PlateauTemp, 2, Plateau2, Joueur),
+  jouerCoup(PlateauTemp, 3, Plateau3, Joueur),
+  jouerCoup(PlateauTemp, 4, Plateau4, Joueur),
+  jouerCoup(PlateauTemp, 5, Plateau5, Joueur),
+  jouerCoup(PlateauTemp, 6, Plateau6, Joueur),
+
+  jouerCoup(PlateauTemp, ValeurNoeud, Plateau);
+  changer(Joueur, NJoueur),
+  
+  CoutNoeud is max(
+    CoutNoeud0,
+    Cout,
+    minimax(Profondeur-1, CoutNoeud2, Plateau2, NJoueur),
+    minimax(Profondeur-1, CoutNoeud3, Plateau3, NJoueur),
+    minimax(Profondeur-1, CoutNoeud4, Plateau4, NJoueur),
+    minimax(Profondeur-1, CoutNoeud5, Plateau5, NJoueur),
+    minimax(Profondeur-1, CoutNoeud6, Plateau6, NJoueur),
+  ).
+
+minimax(Profondeur, ValeurNoeud, PlateauTemp, Joueur):-
   heuristique(Noeud).
 
-% cas où le joueur joue : heuristique négative. 
-minimax(Profondeur, Noeud):-
-  noeud(Noeud),
-  enfant(Noeud, Child),
-  max(heuristique(Noeud), minimax(Profondeur-1, Child).
 
-enfant(Noeud, Child) :- 
-   noeud(Noeud),
-   noeud(Child),
-   
-     
-feuille(Noeud) :-
-  noeud(Noeud),
-  not(enfant(Noeud,Child)).
-  
->>>>>>> 6b5bb44c20801886336eb5fee5d2c5525250b72d
+In Prolog, findall/3 is a built-in predicate that collects all solutions to a goal into one list.
+It uses the form findall(Object, Goal, List), 
+  where List becomes the list of all Object values that satisfy Goal.
