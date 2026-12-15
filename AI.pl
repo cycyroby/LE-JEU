@@ -72,7 +72,7 @@ eval2(Plateau, Coup, Score, Joueur) :-
 % Si pas clair, cf wikipedia negamax en fait c'est ca qu'on implémente mdr
 
 
-negamax(0, Score, PlateauTemp, Joueur):-
+negamax(0, Score, PlateauTemp, Joueur, Scores):-
   heuristique(PlateauTemp, _, CoutNoeud, Joueur).
 
 % cas où le joueur joue : heuristique négative.
@@ -114,27 +114,3 @@ iaMiniMax(PlateauTemp, Profondeur) :-
     CoupScores
   ),
   max(Score-Coup, CoupScores)
-
-
-    %(jouerCoup(PlateauTemp, 0, Plateau0, Joueur),
-    % minimax(Profondeur-1, CoutNoeud0, Plateau0, NJoueur));
-    %(jouerCoup(PlateauTemp, 1, Plateau1, Joueur),
-    % minimax(Profondeur-1, CoutNoeud1, Plateau1, NJoueur));
-    %jouerCoup(PlateauTemp, 2, Plateau2, Joueur),
-    %jouerCoup(PlateauTemp, 3, Plateau3, Joueur),
-    %jouerCoup(PlateauTemp, 4, Plateau4, Joueur),
-    %jouerCoup(PlateauTemp, 5, Plateau5, Joueur),
-    %jouerCoup(PlateauTemp, 6, Plateau6, Joueur),
-
-  %  jouerCoup(PlateauTemp, ValeurNoeud, Plateau),
-  %  changer(Joueur, NJoueur),
-
-   % CoutNoeud is max(
-   %   CoutNoeud0,
-   %   Cout,
-   %   minimax(Profondeur-1, CoutNoeud2, Plateau2, NJoueur),
-   %   minimax(Profondeur-1, CoutNoeud3, Plateau3, NJoueur),
-   %   minimax(Profondeur-1, CoutNoeud4, Plateau4, NJoueur),
-   %   minimax(Profondeur-1, CoutNoeud5, Plateau5, NJoueur),
-   %   minimax(Profondeur-1, CoutNoeud6, Plateau6, NJoueur),
-   % ).
