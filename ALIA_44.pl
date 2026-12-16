@@ -341,10 +341,12 @@ appliquer(_Plateau, NouveauPlateau) :-
 %         jouer(NouveauJoueur)
 %     ).
 
-jouer(Joueur, Profondeur) :-
+% ===========================================================================================================
+
+jouer(Joueur, Profondeur, Adversaire) :-
     plateau(Plateau),
     affichePlateau,
-    write('New turn for: '), writeln(Joueur),
+    write('New turn for: '), write(Joueur), writeln(' -> tour de humain'),
     read(Coup),
     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
     appliquer(Plateau, NouveauPlateau),
@@ -353,24 +355,67 @@ jouer(Joueur, Profondeur) :-
     ;   egalite
     ->  affichePlateau, writeln('Egalité.')
     ;   changer(Joueur, NouveauJoueur),
-        jouerIaMiniMax(NouveauJoueur, Profondeur)
+        ( Adversaire = 'minimax'
+        -> jouerIaMiniMax(NouveauJoueur, Profondeur, 'humain')
+        ; Adversaire = 'random'
+        -> jouerIaRandom(NouveauJoueur, Profondeur, 'humain')
+        ; Adversaire = 'unPeuRandom'
+        -> iaUnPeuRandom(NouveauJoueur, Profondeur, 'unPeuRandom')
+        ; Adversaire = 'humain'
+        -> jouer(NouveauJoueur, Profondeur, 'humain')
+        )
     ).
 
-jouerIaRandom(Joueur) :-
+jouerIaRandom(Joueur, Profondeur, Adversaire) :-
   plateau(Plateau),
   affichePlateau,
-  write('New turn for: '), writeln(Joueur),
+  write('New turn for: '), write(Joueur), writeln(' -> tour de ia Random '),
   iaRandom(Coup, Plateau),
   jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
   appliquer(Plateau, NouveauPlateau),
-  changer(Joueur, NouveauJoueur),
-  jouerIaRandom(NouveauJoueur)
-  .
+  (   victoire(NouveauPlateau, Joueur)
+  ->  affichePlateau, write(Joueur), writeln(' wins!')
+  ;   egalite
+  ->  affichePlateau, writeln('Egalité.')
+  ;   changer(Joueur, NouveauJoueur),
+      ( Adversaire = 'minimax'
+      -> jouerIaMiniMax(NouveauJoueur, Profondeur, 'random')
+      ; Adversaire = 'humain'
+      -> jouer(NouveauJoueur, Profondeur, 'random')
+      ; Adversaire = 'unPeuRandom'
+      -> jouerIaUnPeuRandom(NouveauJoueur, Profondeur, 'random')
+      ; Adversaire = 'random'
+      -> jouerIaRandom(NouveauJoueur, Profondeur, 'random')
+      )
+  ).
 
-jouerIaMiniMax(Joueur, Profondeur) :-
+jouerIaUnPeuRandom(Joueur, Profondeur, Adversaire) :-
+  plateau(Plateau),
+  affichePlateau,
+  write('New turn for: '), write(Joueur), writeln(' -> tour de ia un peu random'),
+  iaRandom(Coup, Plateau),
+  jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
+  appliquer(Plateau, NouveauPlateau),
+  (   victoire(NouveauPlateau, Joueur)
+  ->  affichePlateau, write(Joueur), writeln(' wins!')
+  ;   egalite
+  ->  affichePlateau, writeln('Egalité.')
+  ;   changer(Joueur, NouveauJoueur),
+      ( Adversaire = 'minimax'
+      -> jouerIaMiniMax(NouveauJoueur, Profondeur, 'unPeuRandom')
+      ; Adversaire = 'humain'
+      -> jouer(NouveauJoueur, Profondeur, 'unPeuRandom')
+      ; Adversaire = 'random'
+      -> jouerIaRandom(NouveauJoueur, Profondeur, 'unPeuRandom')
+      ; Adversaire = 'unPeuRandom'
+      -> jouerIaUnPeuRandom(NouveauJoueur, Profondeur, 'unPeuRandom')
+      )
+  ).
+
+jouerIaMiniMax(Joueur, Profondeur, Adversaire) :-
     plateau(Plateau),
     affichePlateau,
-    write('New turn for: '), writeln(Joueur),
+    write('New turn for: '), write(Joueur), writeln(' -> tour de ia minimax '),
     iaMiniMax(Coup, Plateau, Joueur, Profondeur),
     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
     appliquer(Plateau, NouveauPlateau),
@@ -379,7 +424,15 @@ jouerIaMiniMax(Joueur, Profondeur) :-
     ;   egalite
     ->  affichePlateau, writeln('Egalité.')
     ;   changer(Joueur, NouveauJoueur),
-        jouer(NouveauJoueur, Profondeur)
+      ( Adversaire = 'random'
+      -> jouerIaMiniMax(NouveauJoueur, Profondeur, 'minimax')
+      ; Adversaire = 'humain'
+      -> jouer(NouveauJoueur, Profondeur, 'minimax')
+      ; Adversaire = 'unPeuRandom'
+      -> jouerIaUnPeuRandom(NouveauJoueur, Profondeur, 'minimax')
+      ; Adversaire = 'minimax'
+      -> jouerIaMiniMax(NouveauJoueur, Profondeur, 'minimax')
+      )
     ).
 
 
@@ -391,9 +444,16 @@ go :-
     TaillePlateau is Largeur*Hauteur,
     length(L, TaillePlateau),           % tableau de 42 variables (6*7)
     assert(plateau(L)),
-    % jouer(r).
-    % jouerIaRandom(r).
-    jouerIaMiniMax(r, 4).
+    % jouer(r, _, 'random').
+    % jouer(r, _, 'unPeuRandom').
+    % jouer(r, _, 'minimax').
+    % jouer(r, _, 'humain').
+    % jouerIaRandom(r, _, 'unPeuRandom').
+    % jouerIaRandom(r, 4, 'minimax').
+    % jouerIaRandom(r, _, 'random').
+    % jouerIaUnPeuRandom(r, 4, 'minimax').
+    % jouerIaUnPeuRandom(r, 4, 'unPeuRandom').
+    jouerIaMiniMax(r, 4, 'minimax').
 
 %-----------------------------tests----------------------------
 testAffichage :-
