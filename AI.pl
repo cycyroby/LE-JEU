@@ -1,3 +1,5 @@
+%====================================== ne correspond plus exactement au code utilisé dans ALIA_44 ==================================================
+
 %Pseudo-code de minmax :fonctionne en récursion
 %function minimax(node, depth, maximizingPlayer) is
 %    if depth = 0 or node is a terminal node then

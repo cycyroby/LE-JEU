@@ -209,8 +209,9 @@ iaUnPeuRandom(Coup, PlateauTemp, Joueur) :-
 iaUnPeuRandom(Coup, PlateauTemp, _) :-
   iaRandom(Coup, PlateauTemp).
 
-% ----------------------- autre ia --------------------------
+% ----------------------- ia minimax -------------------------------
 
+% possible test cases
 % [r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, _]
 % [j,j,j,r,j,r,r,j,j,j,j,_,r,r,j,_,_,_,_,r,r,r,_,_,_,_,_,j,_,_,_,_,_,_,r,_,_,_,_,_,_,r]
 % [j,j,j,r,j,r,r,j,j,j,r,_,r,r,j,_,_,_,_,r,r,j,_,_,_,_,_,_,_,_,_,_,_,_,r,_,_,_,_,_,_,r]
@@ -280,14 +281,12 @@ iaMiniMax(Coup2, PlateauTemp, Joueur, Profondeur) :-
   %writeln(Coup2).
 %===============================================================================================
 
-%here, we want to change, Plateau with the seven last places.
-
 % condition d arrêt : si la case à index 0 est un non var
 % c est la derniere case à vérifier donc c est elle qui dit si le plateau est jouable ou pas
 ilNYAPasCoupJouable(Plateau, 0) :-
   nth0(0, Plateau, Case),
   nonvar(Case).
-% de 42 jusqu a 0 on vérifie si les case sont des non variable
+% de 41 jusqu a 0 on vérifie si les case sont des non variable
 % si un var est trouvé, il y a un coup jouable donc ça renvoie false
 ilNYAPasCoupJouable(Plateau, Index) :-
   nth0(Index, Plateau, Case),
@@ -324,22 +323,6 @@ appliquer(_Plateau, NouveauPlateau) :-
     retract(plateau(_)),
     assert(plateau(NouveauPlateau)).
 
-% Prédicat principal
-% jouer(Joueur) :-
-%     plateau(Plateau),
-%     affichePlateau,
-%     write('New turn for: '), writeln(Joueur),
-%     %ia(Plateau, Coup, Joueur),
-%     read(Coup),
-%     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
-%     appliquer(Plateau, NouveauPlateau),
-%     (   gagne(NouveauPlateau, Gagnant)
-%     ->  affichePlateau, write(Gagnant), writeln(' wins!')
-%     ;   egalite
-%     ->  affichePlateau, writeln('Egalité.')
-%     ;   changer(Joueur, NouveauJoueur),
-%         jouer(NouveauJoueur)
-%     ).
 
 % ===========================================================================================================
 
@@ -360,7 +343,7 @@ jouer(Joueur, Profondeur, Adversaire) :-
         ; Adversaire = 'random'
         -> jouerIaRandom(NouveauJoueur, Profondeur, 'humain')
         ; Adversaire = 'unPeuRandom'
-        -> iaUnPeuRandom(NouveauJoueur, Profondeur, 'unPeuRandom')
+        -> jouerIaUnPeuRandom(NouveauJoueur, Profondeur, 'humain')
         ; Adversaire = 'humain'
         -> jouer(NouveauJoueur, Profondeur, 'humain')
         )
@@ -446,14 +429,14 @@ go :-
     assert(plateau(L)),
     % jouer(r, _, 'random').
     % jouer(r, _, 'unPeuRandom').
-    % jouer(r, _, 'minimax').
+    jouer(r, 4, 'minimax').
     % jouer(r, _, 'humain').
     % jouerIaRandom(r, _, 'unPeuRandom').
     % jouerIaRandom(r, 4, 'minimax').
     % jouerIaRandom(r, _, 'random').
     % jouerIaUnPeuRandom(r, 4, 'minimax').
     % jouerIaUnPeuRandom(r, 4, 'unPeuRandom').
-    jouerIaMiniMax(r, 4, 'minimax').
+    % jouerIaMiniMax(r, 4, 'minimax').
 
 %-----------------------------tests----------------------------
 testAffichage :-
