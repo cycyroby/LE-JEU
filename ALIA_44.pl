@@ -1,12 +1,27 @@
-:- dynamic plateau/1. % permet l'assertion et le retrait de faits plateau/1
+%use_module(AI).
+:- dynamic plateau/1. % permet l assertion et le retrait de faits plateau/1
 largeur_plateau(7).
 hauteur_plateau(6).
 
-%récupérer la valeur d'une case dans le tableau 2D
-recupereCase(Plateau, L, H, Valeur) :-
-  nth0(H*largeur_plateau + L, Plateau, Valeur).
+% 35 36 37 38 39 40 41
+% 28 29 30 31 32 33 34
+% 21 22 23 24 25 26 27
+% 14 15 16 17 18 19 20
+% 7  8  9  10 11 12 13
+% 0  1  2  3  4  5  6
 
-% Pas d'argument, on va chercher le plateau en base. On pourrait le passer en argument.
+%récupérer la valeur d une case dans le tableau 2D
+recupereCase(Plateau, L, H, Valeur) :-
+  largeur_plateau(Lar),
+  nth0(H*Lar + L, Plateau, Valeur).
+
+affichePlateau(P) :-
+    write('+---------------+'),
+    nl,
+    afficheLignes(P),
+    write('+---------------+'),
+    nl.
+% Pas d argument, on va chercher le plateau en base. On pourrait le passer en argument.
 affichePlateau :-
     write('+---------------+'),
     nl,
@@ -30,14 +45,6 @@ afficheLignes([A,B,C,D, E, F, G|Plateau]) :-
 afficheCase(C) :- var(C), write(' ').
 afficheCase(C) :- nonvar(C), write(C).
 
-%%%%% les 8 manières de gagner (on peut faire autrment et lister tous les tableaux gagnants. C'est moins élégant et difficile pour un autre jeu plus complexe)
-
-alignement(0,1,2). alignement(3,4,5). alignement(6,7,8). % lignes
-alignement(0,3,6). alignement(1,4,7). alignement(2,5,8). % colonnes
-alignement(0,4,8). alignement(2,4,6).                     % diagonales
-
-% +Plateau, -Joueur : on cherche si un joueur gagne
-% on teste chaque alignement, on vérifie sur la première position que ce n'est pas une variable, on vérifie ensuite que les 2 autres positions ont la même valeur.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %lignes
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -45,12 +52,38 @@ alignement(0,4,8). alignement(2,4,6).                     % diagonales
 % K = indice de fin de decoupe
 % première liste = liste complète
 % deuxième liste = liste découpée
-decoupe_ligne(0, 0, [], []).
-decoupe_ligne(I, K,[_|T1], L2) :- I \== 0, decoupe_ligne(J, K, T1, L2), I is J + 1, !.
-decoupe_ligne(0, K, [H|T1], [H|T2]) :- K \== 0, decoupe_ligne(0, L, T1, T2), K is L + 1.
-decoupe_ligne(0, 0, [_|T], []) :- decoupe_ligne(0, 0, T, []).
 
-gagne_liste(A, [B, C, D, E | _]) :-
+%Partie déplacement
+%Pos : est l endroit à partir duquel on commence
+% But : position qu on veut viser, à laquelle on veut arriver
+decoupe_ligne(Pos, But, [_|T], ListeTronquee):-
+    Pos > 0,
+    J is Pos-1,
+    decoupe_ligne(J, But, T, ListeTronquee).
+
+decoupe_ligne(0, But, [H|T], [H|T2]):-
+    But > 0,
+    J is But-1,
+    decoupe_ligne(0, J, T, T2).
+
+decoupe_ligne(0, 0, _, []).
+
+%decoupe_ligne(0, 0, [], []).
+
+%decoupe_ligne(I, K,[_|T1], L2) :-
+%  I \== 0,
+%  decoupe_ligne(J, K, T1, L2),
+%  I is J + 1, !.
+%
+%decoupe_ligne(0, K, [H|T1], [H|T2]) :-
+%  K \== 0,
+%  decoupe_ligne(0, L, T1, T2),
+%  K is L + 1.
+%
+%decoupe_ligne(0, 0, [_|T], []) :-
+%  decoupe_ligne(0, 0, T, []).
+
+gagne_liste(A, [B, C, D, E| _]) :-
     nonvar(A),
     A == B,
     A == C,
@@ -85,7 +118,7 @@ test_victoire_diagonale_haut_droit_bas_gauche(L, J) :-
 	decoupe_colonne([14, 22, 30, 38], L, L6), gagne_liste(J, L6), !.
 
 
-test_victoire_ligne(L, J) :- 
+test_victoire_ligne(L, J) :-
 	decoupe_ligne(0, 7, L, L1), gagne_liste(J, L1), !;
 	decoupe_ligne(7, 7, L, L2), gagne_liste(J, L2), !;
 	decoupe_ligne(14, 7, L, L3), gagne_liste(J, L3), !;
@@ -93,7 +126,7 @@ test_victoire_ligne(L, J) :-
 	decoupe_ligne(28, 7, L, L5), gagne_liste(J, L5), !;
 	decoupe_ligne(35, 7, L, L6), gagne_liste(J, L6), !.
 
-test_victoire_colonne(L, J) :- 
+test_victoire_colonne(L, J) :-
 	decoupe_colonne([0, 7, 14, 21, 28, 35], L, L1), gagne_liste(J, L1), !;
 	decoupe_colonne([1, 8, 15, 22, 29, 36], L, L2), gagne_liste(J, L2), !;
 	decoupe_colonne([2, 9, 16, 23, 30, 37], L, L3), gagne_liste(J, L3), !;
@@ -176,14 +209,100 @@ iaUnPeuRandom(Coup, PlateauTemp, Joueur) :-
 iaUnPeuRandom(Coup, PlateauTemp, _) :-
   iaRandom(Coup, PlateauTemp).
 
+% ----------------------- autre ia --------------------------
+
+% [r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, r, _]
+% [j,j,j,r,j,r,r,j,j,j,j,_,r,r,j,_,_,_,_,r,r,r,_,_,_,_,_,j,_,_,_,_,_,_,r,_,_,_,_,_,_,r]
+% [j,j,j,r,j,r,r,j,j,j,r,_,r,r,j,_,_,_,_,r,r,j,_,_,_,_,_,_,_,_,_,_,_,_,r,_,_,_,_,_,_,r]
+
+heuristique(Plateau, _, Score, Joueur) :-
+  victoire(Plateau, Joueur),
+  Score is 1000, !.
+  %write('Score is '),writeln(Score), !.
+heuristique(Plateau, _, Score, Joueur) :-
+  changer(Joueur, NouveauJoueur),
+  victoire(Plateau, NouveauJoueur),
+  Score is -1000, !.
+  %write('Score is '),  writeln(Score), !.
+
+heuristique(_, _, Score, _) :-
+  Score is 0.
+  %write('Score is '), writeln(Score).
+
+negamax(0, Score, PlateauTemp, Joueur) :-
+  %writeln('negamax1'),
+  heuristique(PlateauTemp, _,Score, Joueur), !.
+
+negamax(Profondeur, Score, PlateauTemp, Joueur):-
+  %writeln('negamax2'),
+  %findall : retourne une liste de trucs qui marchent. On doit le garder
+  % permet d assurer que profondeur est bien compris comme des maths (sinon, le comprend comme 2 prédicats a_b, cf un eu en dessous)
+  NProfondeur is Profondeur - 1,
+
+%syntaxe a-b : est une manière d avoir 2 param
+% parenthèses : bloc de code et ca devient légal
+  findall(
+    Nscore,
+    (
+      member(Coup, [0,1,2,3,4,5,6]),
+      jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur),
+      changer(Joueur, NJoueur),
+      % Implémentation littérale de l algo
+      negamax(NProfondeur, InvScore, PlateauCoup, NJoueur),
+      %inversion du score
+      Nscore is -InvScore
+    ),
+    Scores),
+  max_list(Scores, Score), !.
+  %write('nmax : '), writeln(Score).
+
+negamax(Profondeur, Score, PlateauTemp, Joueur):-
+  %writeln('negamax3'),
+  Profondeur > 0,
+  heuristique(PlateauTemp, _, Score, Joueur).
+
+iaMiniMax(Coup2, PlateauTemp, Joueur, Profondeur) :-
+  %writeln('iaMiniMax'),
+  findall(
+    Score-Coup,
+    (
+      member(Coup, [0,1,2,3,4,5,6]),
+      jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur),
+      changer(Joueur, NJoueur),
+      negamax(Profondeur, NScore, PlateauCoup, NJoueur ),
+      Score is -NScore
+    ),
+    CoupScores
+  ),
+  max_member(Score-Coup2, CoupScores), !.
+  %writeln(Score),
+  %writeln("pour coup"),
+  %writeln(Coup2).
+%===============================================================================================
 
 %here, we want to change, Plateau with the seven last places.
 
+% condition d arrêt : si la case à index 0 est un non var
+% c est la derniere case à vérifier donc c est elle qui dit si le plateau est jouable ou pas
+ilNYAPasCoupJouable(Plateau, 0) :-
+  nth0(0, Plateau, Case),
+  nonvar(Case).
+% de 42 jusqu a 0 on vérifie si les case sont des non variable
+% si un var est trouvé, il y a un coup jouable donc ça renvoie false
+ilNYAPasCoupJouable(Plateau, Index) :-
+  nth0(Index, Plateau, Case),
+  nonvar(Case),
+  NumIndex is Index - 1,
+  ilNYAPasCoupJouable(Plateau, NumIndex).
 % Jouer un coup
 % +Plateau, +Coup, -NouveauPlateau, +Joueur
 % Construit une nouvelle liste (l'ancien plateau n'est pas modifié).
 % https://www.swi-prolog.org/pldoc/man?predicate=nth0/4 est très pratique !
 jouerCoup(Plateau, Coup, NouveauPlateau, Joueur) :-
+    largeur_plateau(L),
+    hauteur_plateau(H),
+    I is L*H - 1,
+    not(ilNYAPasCoupJouable(Plateau, I)),
     caseLibre(Plateau, Coup, Index),
     nth0(Index, Plateau, _, Reste),
     nth0(Index, NouveauPlateau, Joueur, Reste).
@@ -191,11 +310,11 @@ jouerCoup(Plateau, Coup, NouveauPlateau, Joueur) :-
 % cherche la premiere case libre autre part pour plus facilement séparer les trucs
 caseLibre(Plateau, Index, Index) :-
     nth0(Index, Plateau, Case),
-    var(Case), !. % j'ai rajouté le ! pour éviter que le programme aille checker la suite
-caseLibre(Plateau, Index, Resultat) :-
+    var(Case), !. % j ai rajouté le ! pour éviter que le programme aille checker la suite
+caseLibre(Plateau, NextIndex, Resultat) :-
     largeur_plateau(L),
     hauteur_plateau(H),
-    Suivant is Index + L,
+    Suivant is NextIndex + L,
     Suivant < L*H,
     caseLibre(Plateau, Suivant, Resultat).
 
@@ -206,22 +325,36 @@ appliquer(_Plateau, NouveauPlateau) :-
     assert(plateau(NouveauPlateau)).
 
 % Prédicat principal
-jouer(Joueur) :-
+% jouer(Joueur) :-
+%     plateau(Plateau),
+%     affichePlateau,
+%     write('New turn for: '), writeln(Joueur),
+%     %ia(Plateau, Coup, Joueur),
+%     read(Coup),
+%     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
+%     appliquer(Plateau, NouveauPlateau),
+%     (   gagne(NouveauPlateau, Gagnant)
+%     ->  affichePlateau, write(Gagnant), writeln(' wins!')
+%     ;   egalite
+%     ->  affichePlateau, writeln('Egalité.')
+%     ;   changer(Joueur, NouveauJoueur),
+%         jouer(NouveauJoueur)
+%     ).
+
+jouer(Joueur, Profondeur) :-
     plateau(Plateau),
     affichePlateau,
     write('New turn for: '), writeln(Joueur),
-    %ia(Plateau, Coup, Joueur),
     read(Coup),
     jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
     appliquer(Plateau, NouveauPlateau),
-    (   gagne(NouveauPlateau, Gagnant)
-    ->  affichePlateau, write(Gagnant), writeln(' wins!')
+    (   victoire(NouveauPlateau, Joueur)
+    ->  affichePlateau, write(Joueur), writeln(' wins!')
     ;   egalite
     ->  affichePlateau, writeln('Egalité.')
     ;   changer(Joueur, NouveauJoueur),
-        jouer(NouveauJoueur)
+        jouerIaMiniMax(NouveauJoueur, Profondeur)
     ).
-
 
 jouerIaRandom(Joueur) :-
   plateau(Plateau),
@@ -234,6 +367,22 @@ jouerIaRandom(Joueur) :-
   jouerIaRandom(NouveauJoueur)
   .
 
+jouerIaMiniMax(Joueur, Profondeur) :-
+    plateau(Plateau),
+    affichePlateau,
+    write('New turn for: '), writeln(Joueur),
+    iaMiniMax(Coup, Plateau, Joueur, Profondeur),
+    jouerCoup(Plateau, Coup, NouveauPlateau, Joueur),
+    appliquer(Plateau, NouveauPlateau),
+    (   victoire(NouveauPlateau, Joueur)
+    ->  affichePlateau, write(Joueur), writeln(' wins!')
+    ;   egalite
+    ->  affichePlateau, writeln('Egalité.')
+    ;   changer(Joueur, NouveauJoueur),
+        jouer(NouveauJoueur, Profondeur)
+    ).
+
+
 % On lance le jeu
 go :-
     retractall(plateau(_)), % permet de relancer go plusieurs fois
@@ -242,8 +391,9 @@ go :-
     TaillePlateau is Largeur*Hauteur,
     length(L, TaillePlateau),           % tableau de 42 variables (6*7)
     assert(plateau(L)),
-    %jouer(r).
-    jouerIaRandom(r).
+    % jouer(r).
+    % jouerIaRandom(r).
+    jouerIaMiniMax(r, 4).
 
 %-----------------------------tests----------------------------
 testAffichage :-
@@ -336,3 +486,36 @@ testIaUnPeuRandom :-
     appliquer(P3, P4),
     affichePlateau.
 %read pour si on veut jouer
+
+testIaMiniMax :-
+  retractall(plateau(_)),
+  largeur_plateau(Largeur),
+  hauteur_plateau(Hauteur),
+  TaillePlateau is Largeur*Hauteur,
+  length(P, TaillePlateau),
+  assert(plateau(P)),
+  read(Coup),
+  jouerCoup(P, Coup, P3, j),
+  appliquer(P, P3),
+  affichePlateau,
+
+  writeln('r joue par ia'),
+  %read(Coup2),
+  iaMiniMax(Coup2, P3, r, 3),
+  write('le coup joué est: '), writeln(Coup2),
+  jouerCoup(P3, Coup2, P4, r),
+  appliquer(P3, P4),
+  affichePlateau,
+
+  read(Coup3),
+  jouerCoup(P4, Coup3, P5, j),
+  appliquer(P4, P5),
+  affichePlateau,
+
+  writeln('r joue par ia'),
+  %read(Coup4),
+  iaMiniMax(Coup4, P3, r, 3),
+  write('le coup joué est: '), writeln(Coup),
+  jouerCoup(P5, Coup4, P6, r),
+  appliquer(P5, P6),
+  affichePlateau.

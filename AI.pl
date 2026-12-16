@@ -12,57 +12,109 @@
 %            value := min(value, minimax(child, depth − 1, TRUE))
 %    return value
 %
-% condition finale: on est en noeud terminal si depth = 0 (ou qu'on a une victoire?) et on doit retourner l'heuristique,
-% pour l'instant je retourne le Node mais c'est carrément pas bon je pense...
-% Je pense qu'il faut que je prenne la fonction qui trouve un noeud
-% minmax(Largeur,0,IsMaximizingPlayer, Value) :- heuristique?? => à déter parce que là je sais pas.
-% en fait heuristic c'est valueeee : la passer en prédicat?
-% faire une fonction max player et ou min??
-%minimax(Largeur,Hauteur,IsMaximizingPlayer, Value)
-%pb : comment gérer le prédicat Value ???
-%minimax(Largeur,Hauteur, TRUE, Value) :-
-%  max(Val
-%  minimax(Child_L, Child_H, )
-%  ),
-%  childof(Child_L, Child_H,L,H). %childof pour déter si un noeud est le child d'un autre noeud.
-%minimax(Largeur, Hauteur, FALSE,)
+% IA : but est de trouver le meilleur cout pour elle :
+% - cout positif pour l'ia, cout négatif pour le joueur => pas besoin de IsMaximizingPlayer, seulement de la parité de la profondeur : impair=IA, pair=joueur
 
-<<<<<<< HEAD
 %note : est un état
-graph(Root, Subgraph) :-.
-graph (Root, []).
 
-eval(Plateau, Score, Joueur) :-
+eval(Plateau, _, Score, Joueur) :-
   victoire(Plateau, Joueur),
   Score is 1000.
-eval(Plateau, Score, Joueur) :-
+eval(Plateau, _, Score, Joueur) :-
   changer(Joueur, NouveauJoueur)
   victoire(Plateau, NouveauJoueur),
   Score is -1000.
-eval(Plateau, Score) :-
+eval(Plateau, _, Score, Joueur) :-
   Score is 0.
-=======
-%Cas où on est à la profondeur max.
-minimax(0,Noeud):- heuristique(Noeud).
 
-minimax(Profondeur, Noeud, Plateau):-
-  jouerCoup(Noeud, Plateau)
-  feuille(Noeud),
-  heuristique(Noeud).
+% -------------------------------------------------------------------
+aCote(Plateau, Coup, Score, Joueur) :-
+  % récupère la valeur du plateau à la case Index
+  largeur_plateau(L),
+  hauteur_plateau(H),
+  Index1 is Coup-1,
+  Index2 is Coup+1,
+  Index3 is Coup-L,
+  Index4 is Coup+L,
+  Index5 is Coup-1+L,
+  Index6 is Coup+1+L,
+  Index7 is Coup-1-L,
+  Index8 is Coup+1-L,
+  (
+  nth0(Index1, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index2, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index3, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index4, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index5, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index6, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index7, Plateau, Valeur), Valeur == Joueur;
+  nth0(Index8, Plateau, Valeur), Valeur == Joueur;
+  ).
+% -------------------------------------------------------------------
+eval2(Plateau, Coup, Score, Joueur) :-
+  victoire(Plateau, Joueur),
+  Score is 1000.
+eval2(Plateau, Coup, Score, Joueur) :-
+  changer(Joueur, NouveauJoueur)
+  victoire(Plateau, NouveauJoueur),
+  Score is -1000.
+eval2(Plateau, Coup, Score, Joueur) :-
+  aCote(Plateau, Coup, Score, Joueur),
+  Score is 5.
+eval2(Plateau, Coup, Score, Joueur) :-
+  Score is 0.
+% -------------------------------------------------------------------
 
-% cas où le joueur joue : heuristique négative. 
-minimax(Profondeur, Noeud):-
-  noeud(Noeud),
-  enfant(Noeud, Child),
-  max(heuristique(Noeud), minimax(Profondeur-1, Child).
+% Cas où on est à la profondeur max. profondeur correspondait à la profondeur du graphev=> doit etre adapté i think
+%
+% En fait on avait rien compris : le but de minimax est de donner un Score à un plateau théorique en fonction des coups joués,
+% Puis une autre fonnction doit jouer le coup correspondant au plateau qui a le meilleur score
+% Si pas clair, cf wikipedia negamax en fait c'est ca qu'on implémente mdr
 
-enfant(Noeud, Child) :- 
-   noeud(Noeud),
-   noeud(Child),
-   
-     
-feuille(Noeud) :-
-  noeud(Noeud),
-  not(enfant(Noeud,Child)).
-  
->>>>>>> 6b5bb44c20801886336eb5fee5d2c5525250b72d
+
+negamax(0, Score, PlateauTemp, Joueur, Scores):-
+  heuristique(PlateauTemp, _, CoutNoeud, Joueur).
+
+% cas où le joueur joue : heuristique négative.
+negamax(Profondeur, Score, PlateauTemp, Joueur):-
+  %findall : retourne une liste de trucs qui marchent. On doit le garder
+  % permet d'assurer que profondeur est bien compris comme des maths (sinon, le comprend comme 2 prédicats a_b, cf un eu en dessous)
+  NProfondeur is Profondeur - 1;
+
+%syntaxe a-b : est une manière d'avoir 2 param
+% parenthèses : bloc de code et ca devient légal
+  findall(
+    Nscore,
+    (
+      jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur),
+      changer(Joueur, NJoueur),
+      % Impléméntation littérale de l'algo
+      negamax(NProfondeur, InvScore, PlateauCoup, NJoueur),
+      %inversion du score
+      Nscore is -InvScore
+
+    ),
+    Scores),
+  max_member(Score, Scores).
+  %Je suis pas sure que "sort" s'utilise comme ça
+  %S is max(Scores),
+  %choixCoup(S | Scores).)
+
+
+  %une fois tous les scores possibles, je récupère les scores et les trie par croissant (sort existe tout fait tout bien)
+  % ensuite, la nouvelle fonction va utiliser le mm prédicat que la head de cette liste
+
+
+negamax(Profondeur, Score, PlateauTemp, Joueur):-
+  heuristique(PlateauTemp).
+
+iaMiniMax(PlateauTemp, Profondeur) :-
+  findall(
+    Score-Coup,
+    (
+      jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur),
+      Scores is -negamax(Profondeur, Score, PlateauTemp, Joueur)
+    ),
+    CoupScores
+  ),
+  max(Score-Coup, CoupScores)
