@@ -88,14 +88,18 @@ negamax(Profondeur, Score, PlateauTemp, Joueur):-
     (
       jouerCoup(PlateauTemp, Coup, PlateauCoup, Joueur),
       changer(Joueur, NJoueur),
-      negamax(NProfondeur, Nscore, PlateauCoup, NJoueur)
+      % Impléméntation littérale de l'algo
+      negamax(NProfondeur, InvScore, PlateauCoup, NJoueur),
+      %inversion du score
+      Nscore is -InvScore
 
     ),
     Scores),
-
+  max_member(Score, Scores).
   %Je suis pas sure que "sort" s'utilise comme ça
   %S is max(Scores),
-  %choixCoup(S | Scores).
+  %choixCoup(S | Scores).)
+
 
   %une fois tous les scores possibles, je récupère les scores et les trie par croissant (sort existe tout fait tout bien)
   % ensuite, la nouvelle fonction va utiliser le mm prédicat que la head de cette liste
